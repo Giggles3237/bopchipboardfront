@@ -1,3 +1,4 @@
+import { saleDateKey, requireSaleDateKey, saleLocalDate } from '../utils/saleDate';
 import React, { useState, useContext, useEffect, useRef } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -80,9 +81,7 @@ function EditSaleForm({ sale, onSubmit, onCancel, onDelete, inventoryOnly = fals
 
   const [formData, setFormData] = useState({
     ...sale,
-    deliveryDate: sale.deliveryDate instanceof Date 
-      ? sale.deliveryDate.toISOString().split('T')[0]
-      : new Date(sale.deliveryDate).toISOString().split('T')[0],
+    deliveryDate: saleDateKey(sale.deliveryDate),
     advisor: sale.advisor || (auth?.user?.role === 'Salesperson' ? auth.user.name : '')
   });
 
@@ -118,10 +117,10 @@ function EditSaleForm({ sale, onSubmit, onCancel, onDelete, inventoryOnly = fals
   const handleDateChange = (date) => {
     setFormData(prevData => ({
       ...prevData,
-      deliveryDate: date
+      deliveryDate: saleDateKey(date)
     }));
 
-    if (!getReadyDateManuallyChanged) {
+    if (date && !getReadyDateManuallyChanged) {
       setGetReadyData(prevData => ({
         ...prevData,
         getReadyDate: getDayBefore(date)
@@ -151,9 +150,7 @@ function EditSaleForm({ sale, onSubmit, onCancel, onDelete, inventoryOnly = fals
     }
     
     try {
-      const formattedDate = formData.deliveryDate instanceof Date 
-        ? formData.deliveryDate.toISOString().split('T')[0]
-        : new Date(formData.deliveryDate).toISOString().split('T')[0];
+      const formattedDate = requireSaleDateKey(formData.deliveryDate);
 
       const submissionData = {
         ...formData,
@@ -476,7 +473,7 @@ function EditSaleForm({ sale, onSubmit, onCancel, onDelete, inventoryOnly = fals
           <div>
             <label htmlFor="deliveryDate">Delivery Date:</label>
             <DatePicker
-              selected={formData.deliveryDate instanceof Date ? formData.deliveryDate : new Date(formData.deliveryDate)}
+              selected={saleDateKey(formData.deliveryDate) ? saleLocalDate(formData.deliveryDate) : null}
               onChange={handleDateChange}
               dateFormat="yyyy-MM-dd"
               id="deliveryDate"
